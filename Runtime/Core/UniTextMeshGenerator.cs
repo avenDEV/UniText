@@ -670,6 +670,13 @@ namespace LightSide
             var paddingVal = paddingPixelsVal * paddingConversionVal;
             var padding2Val = paddingVal * 2;
 
+            // Atlas padding covers the full SDF falloff. Outline and underlay only use part of it.
+            // The transparent remainder makes neighboring labels overlap and split UI batches.
+            const float VisiblePaddingFraction = 0.7f;
+            var meshPaddingPixelsVal = paddingPixelsVal * VisiblePaddingFraction;
+            var meshPaddingVal = meshPaddingPixelsVal * paddingConversionVal;
+            var meshPadding2Val = meshPaddingVal * 2f;
+
             var invAtlasSizeVal = 1f / atlasSizeVal;
 
             var offX = rectOffset.xMin;
@@ -765,20 +772,20 @@ namespace LightSide
 
                 var cluster = glyph.cluster;
 
-                var bearingXScaled = (cachedData.bearingX - padding) * scale;
-                var bearingYScaled = (cachedData.bearingY + padding) * scale;
-                var heightScaled = (cachedData.height + padding2) * scale;
-                var widthScaled = (cachedData.width + padding2) * scale;
+                var bearingXScaled = (cachedData.bearingX - meshPaddingVal) * scale;
+                var bearingYScaled = (cachedData.bearingY + meshPaddingVal) * scale;
+                var heightScaled = (cachedData.height + meshPadding2Val) * scale;
+                var widthScaled = (cachedData.width + meshPadding2Val) * scale;
 
                 var tlX = offX + glyph.x + bearingXScaled;
                 var tlY = offY - glyph.y + bearingYScaled;
                 var blY = tlY - heightScaled;
                 var trX = tlX + widthScaled;
 
-                var uvBLx = (cachedData.rectX - paddingPixels) * invAtlasSize;
-                var uvBLy = (cachedData.rectY - paddingPixels) * invAtlasSize;
-                var uvTLy = (cachedData.rectY + cachedData.rectHeight + paddingPixels) * invAtlasSize;
-                var uvTRx = (cachedData.rectX + cachedData.rectWidth + paddingPixels) * invAtlasSize;
+                var uvBLx = (cachedData.rectX - meshPaddingPixelsVal) * invAtlasSize;
+                var uvBLy = (cachedData.rectY - meshPaddingPixelsVal) * invAtlasSize;
+                var uvTLy = (cachedData.rectY + cachedData.rectHeight + meshPaddingPixelsVal) * invAtlasSize;
+                var uvTRx = (cachedData.rectX + cachedData.rectWidth + meshPaddingPixelsVal) * invAtlasSize;
 
                 var i0 = vertexCount;
                 var i1 = vertexCount + 1;
